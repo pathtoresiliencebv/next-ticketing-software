@@ -1,5 +1,5 @@
 import { Button } from '@geist-ui/core';
-import { useSession, useSupabaseClient } from '@supabase/auth-helpers-react';
+import { useSession, useBkndClient } from '@/lib/bkndClient';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { randomString } from '../config/functions';
@@ -9,14 +9,14 @@ const CreateTicket = ({ btnType, activeCustomerObj }) => {
       const session = useSession();
       const router = useRouter();
       const [loading, setLoading] = useState(false);
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
 
       const createNewTicket = async () => {
             console.log('dd');
             if (session) {
                   setLoading(true);
                   const { id, idString } = activeCustomerObj;
-                  const { data: newTicket, error } = await supabase
+                  const { data: newTicket, error } = await bknd
                         .from('tickets')
                         .upsert({ userId: id, id: randomString(6, '#') })
                         .select();

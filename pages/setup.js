@@ -1,6 +1,6 @@
 import { Button, Text } from '@geist-ui/core';
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
-import { useSession, useSupabaseClient } from '@supabase/auth-helpers-react';
+import { createServerBkndClient } from '@/lib/bkndClient';
+import { useSession, useBkndClient } from '@/lib/bkndClient';
 import { Formik } from 'formik';
 import Link from 'next/link';
 import Layout from '../components/layout';
@@ -14,7 +14,7 @@ const Websites = ({ websites }) => {
       const session = useSession();
       const router = useRouter();
       const [errorMessage, setErrorMessage] = useState('');
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
       const [avatarUrl, setAvatarUrl] = useState(null);
       const [uploading, setUploading] = useState(false);
 
@@ -72,7 +72,7 @@ const Websites = ({ websites }) => {
                                                 const {
                                                       data: newWebsite,
                                                       error,
-                                                } = await supabase
+                                                } = await bknd
                                                       .from('websites')
                                                       .upsert(values)
                                                       .select();

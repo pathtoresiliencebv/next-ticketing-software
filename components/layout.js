@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useSupabaseClient } from '@supabase/auth-helpers-react';
+import { useBkndClient } from '@/lib/bkndClient';
 import { useState } from 'react';
 import { Select, Button, Text, Grid } from '@geist-ui/core';
 import Link from 'next/link';
@@ -10,11 +10,11 @@ import { HiGlobe } from 'react-icons/hi';
 export default function Layout({ children, home, title, websites }) {
       const [projectsList, setProjectsList] = useState([]);
       const [activeProjectId, setActiveProjectId] = useState(null);
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
 
       const signInWithGitHub = async (evt) => {
             evt.preventDefault();
-            const { user, error } = await supabase.auth.signInWithOAuth({
+            const { user, error } = await bknd.auth.signInWithOAuth({
                   provider: 'github',
                   options: {
                         scopes: 'repo',

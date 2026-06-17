@@ -5,6 +5,7 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import { HiDocuText } from '../config/icons';
 import { GrDocumentCsv } from 'react-icons/gr';
 import { contentTypeCheck } from '../config/functions';
+import { getBkndMediaUrl } from '@/lib/bkndClient';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
@@ -36,7 +37,9 @@ const ChatMessages = ({ messagesList, publicChat }) => {
                                           <div className="image">
                                                 <Image
                                                       alt={m.message}
-                                                      src={`https://cstvtjojcqfjvuiwcijp.supabase.co/storage/v1/object/public/assets/${m.filePath}`}
+                                                      src={getBkndMediaUrl(
+                                                            m.filePath
+                                                      )}
                                                       width={283}
                                                       height={64}
                                                       layout="responsive"
@@ -57,7 +60,9 @@ const ChatMessages = ({ messagesList, publicChat }) => {
                                                       <HiDocuText />
                                                       <span>{m.message}</span>
                                                       {/* <Document
-                                                      file={`https://cstvtjojcqfjvuiwcijp.supabase.co/storage/v1/object/public/assets/${m.filePath}`}
+                                                      file={getBkndMediaUrl(
+                                                            m.filePath
+                                                      )}
                                                       width="100%"
                                                 >
                                                       <Page pageNumber={1} />

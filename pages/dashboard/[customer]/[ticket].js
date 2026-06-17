@@ -1,9 +1,9 @@
 import { Avatar, Grid, Input, Text } from '@geist-ui/core';
 import {
-      createBrowserSupabaseClient,
-      createServerSupabaseClient,
-} from '@supabase/auth-helpers-nextjs';
-import { useSession } from '@supabase/auth-helpers-react';
+      createBrowserBkndClient,
+      createServerBkndClient,
+} from '@/lib/bkndClient';
+import { useSession } from '@/lib/bkndClient';
 import Link from 'next/link';
 import Empty from '../../../components/empty';
 import Layout from '../../../components/layout';
@@ -27,7 +27,7 @@ const WebsiteDashboard = ({
       ticketMessagesList,
 }) => {
       const messagesRef = useRef(null);
-      const [supabase] = useState(() => createBrowserSupabaseClient());
+      const [bknd] = useState(() => createBrowserBkndClient());
       const [message, setMessage] = useState('');
       const [messagesList, setMessagesList] = useState(ticketMessagesList);
       const session = useSession();
@@ -41,7 +41,7 @@ const WebsiteDashboard = ({
             const { user } = session;
 
             if (user && message !== '' && e.key === 'Enter') {
-                  const { data: newMessage, error } = await supabase
+                  const { data: newMessage, error } = await bknd
                         .from('ticketMessages')
                         .insert({
                               id: randomString(12, '#'),
@@ -52,7 +52,7 @@ const WebsiteDashboard = ({
                               ticketId: ticket,
                         })
                         .select();
-                  // if (!error) setMessagesList([...messagesList, ...newMessage]);
+                  if (!error) setMessagesList([...messagesList, ...newMessage]);
 
                   setMessage('');
             }
@@ -67,7 +67,7 @@ const WebsiteDashboard = ({
       // Load initial data and set up listeners
       useEffect(() => {
             // Listen for new and deleted messages
-            const channel = supabase.channel('ticketMessages');
+            const channel = bknd.channel('ticketMessages');
 
             channel.on(
                   'postgres_changes',
@@ -91,7 +91,7 @@ const WebsiteDashboard = ({
             });
 
             return () => {
-                  supabase.removeChannel(channel);
+                  bknd.removeChannel(channel);
             };
       }, []);
 
@@ -99,7 +99,7 @@ const WebsiteDashboard = ({
             const { user } = session;
 
             if (user) {
-                  const { data: newMessage, error } = await supabase
+                  const { data: newMessage, error } = await bknd
                         .from('ticketMessages')
                         .upsert({
                               id: randomString(12, '#'),
@@ -111,7 +111,7 @@ const WebsiteDashboard = ({
                               filePath,
                         })
                         .select();
-                  // if (!error) setMessagesList([...messagesList, ...newMessage]);
+                  if (!error) setMessagesList([...messagesList, ...newMessage]);
 
                   setMessage('');
             }
@@ -271,12 +271,12 @@ export default WebsiteDashboard;
 
 export const getServerSideProps = async (ctx) => {
       const { customer, ticket } = ctx.query;
-      // Create authenticated Supabase Client
-      const supabase = createServerSupabaseClient(ctx);
+      // Create authenticated bknd Client
+      const bknd = createServerBkndClient(ctx);
       // Check if we have a session
       const {
             data: { session },
-      } = await supabase.auth.getSession();
+      } = await bknd.auth.getSession();
       if (!session)
             return {
                   redirect: {
@@ -290,13 +290,13 @@ export const getServerSideProps = async (ctx) => {
 
       let customerList = [];
 
-      // const { data: webObj, error } = await supabase
+      // const { data: webObj, error } = await bknd
       //       .from('websites')
       //       .select(`*`)
       //       .eq('wid', websiteId)
       //       .single();
 
-      const { data, error } = await supabase.from('users').select(`*`);
+      const { data, error } = await bknd.from('users').select(`*`);
       customerList = data;
 
       const customerIndex = customerList.findIndex(
@@ -317,12 +317,12 @@ export const getServerSideProps = async (ctx) => {
                   },
             };
 
-      const { data: customerTickets, error: errorOnTickets } = await supabase
+      const { data: customerTickets, error: errorOnTickets } = await bknd
             .from('tickets')
             .select(`*`)
             .eq('userId', id);
 
-      const { data: ticketObjData, error: ticketError } = await supabase
+      const { data: ticketObjData, error: ticketError } = await bknd
             .from('tickets')
             .select(`*`)
             .eq('id', ticket)
@@ -330,7 +330,7 @@ export const getServerSideProps = async (ctx) => {
 
       let ticketMessagesList = [];
 
-      const { data: messagesArray, error: errorMessages } = await supabase
+      const { data: messagesArray, error: errorMessages } = await bknd
             .from('ticketMessages')
             .select(`*`)
             .eq('ticketId', ticket);

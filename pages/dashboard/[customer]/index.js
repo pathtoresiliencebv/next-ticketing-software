@@ -1,6 +1,6 @@
 import { Button, Grid, Text } from '@geist-ui/core';
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
-import { useSession } from '@supabase/auth-helpers-react';
+import { createServerBkndClient } from '@/lib/bkndClient';
+import { useSession } from '@/lib/bkndClient';
 import Link from 'next/link';
 import Empty from '../../../components/empty';
 import Layout from '../../../components/layout';
@@ -95,12 +95,12 @@ export default WebsiteDashboard;
 
 export const getServerSideProps = async (ctx) => {
       const { customer } = ctx.query;
-      // Create authenticated Supabase Client
-      const supabase = createServerSupabaseClient(ctx);
+      // Create authenticated bknd Client
+      const bknd = createServerBkndClient(ctx);
       // Check if we have a session
       const {
             data: { session },
-      } = await supabase.auth.getSession();
+      } = await bknd.auth.getSession();
       if (!session)
             return {
                   redirect: {
@@ -114,13 +114,13 @@ export const getServerSideProps = async (ctx) => {
 
       let customerList = [];
 
-      // const { data: webObj, error } = await supabase
+      // const { data: webObj, error } = await bknd
       //       .from('websites')
       //       .select(`*`)
       //       .eq('wid', websiteId)
       //       .single();
 
-      const { data, error } = await supabase.from('users').select(`*`);
+      const { data, error } = await bknd.from('users').select(`*`);
       customerList = data;
 
       const customerIndex = customerList.findIndex(
@@ -142,7 +142,7 @@ export const getServerSideProps = async (ctx) => {
                   },
             };
 
-      const { data: customerTickets, error: errorOnTickets } = await supabase
+      const { data: customerTickets, error: errorOnTickets } = await bknd
             .from('tickets')
             .select(`*`)
             .eq('userId', id);

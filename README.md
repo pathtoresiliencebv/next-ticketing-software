@@ -1,23 +1,18 @@
-# A self hosted support ticketing software build with Nextjs + Supabase.
+# Helpin bknd template
 
 ![Preview](https://raw.githubusercontent.com/mvpstack/helpin/main/dashboard-preview.png)
 
-## Demo
+Self-hosted support ticketing software built with Next.js and bknd.
 
-You can test client side here → https://support.helpin.so & just signup with real email address.
+## Setup
 
-## How to setup on vercel
+1. Create or run a bknd backend.
+2. Create the entities listed in `BKND_SCHEMA.md`.
+3. Copy `.env.local.example` to `.env.local`.
+4. Set `NEXT_PUBLIC_BKND_URL` and `BKND_URL` to your bknd instance URL.
+5. Run `npm install --legacy-peer-deps`.
+6. Run `npm run dev`.
 
-### Setup Supabase Tables
+## Deployment
 
-Go to **schema_query_backup** folder and copy all the query and run into supabase sql editor, that's all.
-
-And deploy this on vercel.com with setting up env variables from .env.local.example
-
-## Roadmap
-
-I'm going to keep building this software every weekend and will keep you updated via GitHub notification email(if you watching this repo).
-
-My name is Mohd Danish & I build this tool to use for my company. You can follow my jounry on twitter https://twitter.com/mddanishyusuf
-
-Thanks
+Deploy the frontend anywhere Next.js runs and add the same environment variables from `.env.local.example`.

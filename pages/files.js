@@ -1,6 +1,6 @@
 import { Grid, Text } from '@geist-ui/core';
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
-import { useSession } from '@supabase/auth-helpers-react';
+import { createServerBkndClient } from '@/lib/bkndClient';
+import { useSession } from '@/lib/bkndClient';
 import Link from 'next/link';
 import Empty from '../components/empty';
 import Layout from '../components/layout';
@@ -26,12 +26,12 @@ const Files = () => {
 export default Files;
 
 export const getServerSideProps = async (ctx) => {
-      // Create authenticated Supabase Client
-      const supabase = createServerSupabaseClient(ctx);
+      // Create authenticated bknd Client
+      const bknd = createServerBkndClient(ctx);
       // Check if we have a session
       const {
             data: { session },
-      } = await supabase.auth.getSession();
+      } = await bknd.auth.getSession();
       if (!session)
             return {
                   redirect: {

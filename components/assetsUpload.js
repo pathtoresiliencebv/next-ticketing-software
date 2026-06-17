@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useSupabaseClient } from '@supabase/auth-helpers-react';
+import { useBkndClient } from '@/lib/bkndClient';
 import { randomString } from '../config/functions';
 import { Loading } from '@geist-ui/core';
 import slugify from 'slugify';
 
 export default function UploadAvatar({ uid, url, size, onUpload }) {
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
       const [avatarUrl, setAvatarUrl] = useState(null);
       const [uploading, setUploading] = useState(false);
 
@@ -29,7 +29,7 @@ export default function UploadAvatar({ uid, url, size, onUpload }) {
                   )}.${fileExt}`;
                   const filePath = `${fileName}`;
 
-                  let { data, error: uploadError } = await supabase.storage
+                  let { data, error: uploadError } = await bknd.storage
                         .from('assets')
                         .upload(filePath, file, { upsert: true });
 

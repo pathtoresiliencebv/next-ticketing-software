@@ -1,6 +1,6 @@
 import { Button, Text } from '@geist-ui/core';
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
-import { useSession, useSupabaseClient } from '@supabase/auth-helpers-react';
+import { createServerBkndClient } from '@/lib/bkndClient';
+import { useSession, useBkndClient } from '@/lib/bkndClient';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
@@ -13,13 +13,13 @@ const HandlePage = ({ ticketList }) => {
       const session = useSession();
       const router = useRouter();
       const [loading, setLoading] = useState(false);
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
 
       const createNewTicket = async () => {
             if (session) {
                   setLoading(true);
                   const { user } = session;
-                  const { data: newTicket, error } = await supabase
+                  const { data: newTicket, error } = await bknd
                         .from('tickets')
                         .upsert({ userId: user.id, id: randomString(6, '#') })
                         .select();
@@ -90,18 +90,18 @@ const HandlePage = ({ ticketList }) => {
 export default HandlePage;
 
 export const getServerSideProps = async (ctx) => {
-      // Create authenticated Supabase Client
-      const supabase = createServerSupabaseClient(ctx);
+      // Create authenticated bknd Client
+      const bknd = createServerBkndClient(ctx);
       // Check if we have a session
 
       let ticketList = [];
       const {
             data: { session },
-      } = await supabase.auth.getSession();
+      } = await bknd.auth.getSession();
       if (session) {
             const { user } = session;
 
-            const { data: userObj, error: userError } = await supabase
+            const { data: userObj, error: userError } = await bknd
                   .from('users')
                   .select(`email,id,role`)
                   .eq('id', user.id)
@@ -115,7 +115,7 @@ export const getServerSideProps = async (ctx) => {
                         },
                   };
 
-            const { data, error } = await supabase
+            const { data, error } = await bknd
                   .from('tickets')
                   .select(`*`)
                   .eq('userId', user.id);

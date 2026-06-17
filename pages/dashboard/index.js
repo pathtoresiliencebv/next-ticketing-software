@@ -1,6 +1,6 @@
 import { Avatar, Grid, Text } from '@geist-ui/core';
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
-import { useSession } from '@supabase/auth-helpers-react';
+import { createServerBkndClient } from '@/lib/bkndClient';
+import { useSession } from '@/lib/bkndClient';
 import DashboardSideNav from '../../components/dashboardSideNav';
 import CustomerList from '../../components/customerList';
 import Head from 'next/head';
@@ -37,12 +37,12 @@ const Dashboard = ({ customerList }) => {
 export default Dashboard;
 
 export const getServerSideProps = async (ctx) => {
-      // Create authenticated Supabase Client
-      const supabase = createServerSupabaseClient(ctx);
+      // Create authenticated bknd Client
+      const bknd = createServerBkndClient(ctx);
       // Check if we have a session
       const {
             data: { session },
-      } = await supabase.auth.getSession();
+      } = await bknd.auth.getSession();
       if (!session)
             return {
                   redirect: {
@@ -54,7 +54,7 @@ export const getServerSideProps = async (ctx) => {
       // Retrieve provider_token & logged in user's third-party id from metadata
       const { user } = session;
 
-      const { data: userObj, error: userError } = await supabase
+      const { data: userObj, error: userError } = await bknd
             .from('users')
             .select(`email,id,role`)
             .eq('id', user.id)
@@ -68,7 +68,7 @@ export const getServerSideProps = async (ctx) => {
                   },
             };
 
-      const { data, error } = await supabase.from('users').select(`*`);
+      const { data, error } = await bknd.from('users').select(`*`);
 
       customerList = data;
 

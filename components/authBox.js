@@ -1,5 +1,5 @@
 import { Button, Input, Text } from '@geist-ui/core';
-import { useSession, useSupabaseClient } from '@supabase/auth-helpers-react';
+import { useSession, useBkndClient } from '@/lib/bkndClient';
 import { Formik } from 'formik';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
@@ -7,7 +7,7 @@ import { FiLogIn } from 'react-icons/fi';
 const AuthBox = () => {
       const router = useRouter();
       const session = useSession();
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
 
       const [errorMessage, setErrorMessage] = useState('');
       const [isLoginBox, setIsLoginBox] = useState(true);
@@ -40,7 +40,7 @@ const AuthBox = () => {
                                     onSubmit={(values, { setSubmitting }) => {
                                           setTimeout(async () => {
                                                 const { data, error } =
-                                                      await supabase.auth.signInWithPassword(
+                                                      await bknd.auth.signInWithPassword(
                                                             values
                                                       );
 
@@ -156,7 +156,7 @@ const AuthBox = () => {
                                     onSubmit={(values, { setSubmitting }) => {
                                           setTimeout(async () => {
                                                 const { data, error } =
-                                                      await supabase.auth.signUp(
+                                                      await bknd.auth.signUp(
                                                             values
                                                       );
 

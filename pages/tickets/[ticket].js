@@ -1,9 +1,9 @@
 import { Avatar, Grid, Input, Text } from '@geist-ui/core';
 import {
-      createBrowserSupabaseClient,
-      createServerSupabaseClient,
-} from '@supabase/auth-helpers-nextjs';
-import { useSession } from '@supabase/auth-helpers-react';
+      createBrowserBkndClient,
+      createServerBkndClient,
+} from '@/lib/bkndClient';
+import { useSession } from '@/lib/bkndClient';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,7 +15,7 @@ import { randomString } from '../../config/functions';
 
 const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
       const messagesRef = useRef(null);
-      const [supabase] = useState(() => createBrowserSupabaseClient());
+      const [bknd] = useState(() => createBrowserBkndClient());
       const [message, setMessage] = useState('');
       const [messagesList, setMessagesList] = useState(ticketMessagesList);
       const session = useSession();
@@ -24,7 +24,7 @@ const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
             const { user } = session;
 
             if (user && message !== '' && e.key === 'Enter') {
-                  const { data: newMessage, error } = await supabase
+                  const { data: newMessage, error } = await bknd
                         .from('ticketMessages')
                         .upsert({
                               id: randomString(12, '#'),
@@ -35,7 +35,7 @@ const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
                               ticketId: ticket,
                         })
                         .select();
-                  // if (!error) setMessagesList([...messagesList, ...newMessage]);
+                  if (!error) setMessagesList([...messagesList, ...newMessage]);
 
                   setMessage('');
             }
@@ -45,7 +45,7 @@ const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
             const { user } = session;
 
             if (user) {
-                  const { data: newMessage, error } = await supabase
+                  const { data: newMessage, error } = await bknd
                         .from('ticketMessages')
                         .upsert({
                               id: randomString(12, '#'),
@@ -57,7 +57,7 @@ const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
                               filePath,
                         })
                         .select();
-                  // if (!error) setMessagesList([...messagesList, ...newMessage]);
+                  if (!error) setMessagesList([...messagesList, ...newMessage]);
 
                   setMessage('');
             }
@@ -74,7 +74,7 @@ const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
       useEffect(() => {
             // Listen for new and deleted messages
 
-            const channel = supabase.channel('ticketMessages');
+            const channel = bknd.channel('ticketMessages');
 
             channel.on(
                   'postgres_changes',
@@ -93,7 +93,7 @@ const HandlePage = ({ ticket, ticketMessagesList, ticketObj }) => {
             });
 
             return () => {
-                  supabase.removeChannel(channel);
+                  bknd.removeChannel(channel);
             };
       }, []);
 
@@ -208,11 +208,11 @@ export default HandlePage;
 
 export const getServerSideProps = async (ctx) => {
       const { ticket } = ctx.query;
-      const supabase = createServerSupabaseClient(ctx);
+      const bknd = createServerBkndClient(ctx);
 
       const {
             data: { session },
-      } = await supabase.auth.getSession();
+      } = await bknd.auth.getSession();
       if (!session)
             return {
                   redirect: {
@@ -222,13 +222,13 @@ export const getServerSideProps = async (ctx) => {
             };
       let ticketMessagesList = [];
 
-      const { data: ticketObj, error: ticketError } = await supabase
+      const { data: ticketObj, error: ticketError } = await bknd
             .from('tickets')
             .select(`*`)
             .eq('id', ticket)
             .single();
 
-      const { data, error } = await supabase
+      const { data, error } = await bknd
             .from('ticketMessages')
             .select(`*`)
             .eq('ticketId', ticket);

@@ -1,12 +1,12 @@
 import { Button, Modal, Text } from '@geist-ui/core';
-import { useSupabaseClient } from '@supabase/auth-helpers-react';
+import { useBkndClient } from '@/lib/bkndClient';
 import { Formik } from 'formik';
 import { useState } from 'react';
 import { HiEdit } from '../config/icons';
 
 const EditTicket = ({ ticketObj, triggerUpdate }) => {
       const [state, setState] = useState(false);
-      const supabase = useSupabaseClient();
+      const bknd = useBkndClient();
       const [errorMessage, setErrorMessage] = useState('');
       const handler = () => setState(true);
       const closeHandler = (event) => {
@@ -40,7 +40,7 @@ const EditTicket = ({ ticketObj, triggerUpdate }) => {
                                           setTimeout(async () => {
                                                 const { title, id } = values;
                                                 const { data, error } =
-                                                      await supabase
+                                                      await bknd
                                                             .from('tickets')
                                                             .update({
                                                                   title,

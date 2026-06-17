@@ -2,7 +2,16 @@
 const nextConfig = {
       reactStrictMode: true,
       images: {
-            domains: ['cstvtjojcqfjvuiwcijp.supabase.co'],
+            remotePatterns: [
+                  {
+                        protocol: 'https',
+                        hostname: '**',
+                  },
+                  {
+                        protocol: 'http',
+                        hostname: '**',
+                  },
+            ],
       },
 };
 

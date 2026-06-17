@@ -1,7 +1,6 @@
 import '../styles/globals.scss';
 import { GeistProvider, CssBaseline } from '@geist-ui/core';
-import { createBrowserSupabaseClient } from '@supabase/auth-helpers-nextjs';
-import { SessionContextProvider } from '@supabase/auth-helpers-react';
+import { BkndProvider, createBrowserBkndClient } from '@/lib/bkndClient';
 import { useEffect, useRef, useState } from 'react';
 import { randomColor, randomString } from '../config/functions';
 import { useRouter } from 'next/router';
@@ -10,7 +9,7 @@ import NProgress from 'nprogress';
 import 'nprogress/nprogress.css';
 
 function MyApp({ Component, pageProps }) {
-      const [supabase] = useState(() => createBrowserSupabaseClient());
+      const [bknd] = useState(() => createBrowserBkndClient());
       const router = useRouter();
 
       const dataFetchedRef = useRef(false);
@@ -41,11 +40,11 @@ function MyApp({ Component, pageProps }) {
             checkUser();
       });
       async function checkUser() {
-            // const { data } = await supabase.auth.getUser();
-            const { data: userSession } = await supabase.auth.getSession();
+            // const { data } = await bknd.auth.getUser();
+            const { data: userSession } = await bknd.auth.getSession();
             if (userSession?.session) {
                   const { user } = userSession?.session;
-                  const { data: users, error } = await supabase
+                  const { data: users, error } = await bknd
                         .from('users')
                         .select(`email,id`)
                         .eq('id', user.id)
@@ -63,7 +62,7 @@ function MyApp({ Component, pageProps }) {
                               console.log('No ip info');
                         }
 
-                        const { data: newUserObj, error } = await supabase
+                        const { data: newUserObj, error } = await bknd
                               .from('users')
                               .upsert({
                                     id: user.id,
@@ -80,12 +79,9 @@ function MyApp({ Component, pageProps }) {
       return (
             <GeistProvider themeType="light">
                   <CssBaseline />
-                  <SessionContextProvider
-                        supabaseClient={supabase}
-                        initialSession={pageProps.initialSession}
-                  >
+                  <BkndProvider client={bknd}>
                         <Component {...pageProps} />
-                  </SessionContextProvider>
+                  </BkndProvider>
             </GeistProvider>
       );
 }
